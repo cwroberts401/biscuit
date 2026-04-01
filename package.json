@@ -1,0 +1,24 @@
+{
+  "name": "biscuit-bot",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "biscuit": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "test": "node --test --import tsx test/**/*.test.ts",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.81.0",
+    "openai": "^6.33.0",
+    "fast-glob": "^3.3.3"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "@types/node": "^22.0.0"
+  }
+}

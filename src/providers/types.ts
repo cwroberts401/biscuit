@@ -1,0 +1,32 @@
+export interface ToolDefinition {
+  name: string;
+  description: string;
+  parameters: Record<string, unknown>;
+}
+
+export interface ToolCall {
+  id: string;
+  name: string;
+  arguments: Record<string, unknown>;
+}
+
+export interface Message {
+  role: "user" | "assistant" | "tool";
+  content: string;
+  toolCalls?: ToolCall[];
+  toolCallId?: string;
+}
+
+export interface ProviderResponse {
+  message: Message;
+  stopReason: "end_turn" | "tool_use";
+  usage: { inputTokens: number; outputTokens: number };
+}
+
+export interface Provider {
+  chat(
+    systemPrompt: string,
+    messages: Message[],
+    tools: ToolDefinition[],
+  ): Promise<ProviderResponse>;
+}
