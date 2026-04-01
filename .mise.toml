@@ -1,6 +1,6 @@
 [tools]
 node = "22"
-dagger = "0.15"
+dagger = "0.15.4"
 
 [env]
 BISCUIT_PROVIDER = "anthropic"
