@@ -1,5 +1,5 @@
 {
   "name": "biscuit",
   "sdk": "typescript",
-  "source": "dagger/src"
+  "source": "dagger"
 }

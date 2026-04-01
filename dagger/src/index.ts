@@ -7,28 +7,26 @@ import {
   func,
 } from "@dagger.io/dagger";
 
-@object()
-class Biscuit {
-  /**
-   * Base container with node, git, ripgrep, and deps installed.
-   */
-  private base(source: Directory): Container {
-    return dag
-      .container()
-      .from("node:22-slim")
-      .withExec(["apt-get", "update", "-qq"])
-      .withExec(["apt-get", "install", "-y", "-qq", "git", "ripgrep"])
-      .withDirectory("/app", source, { exclude: ["node_modules", "dist"] })
-      .withWorkdir("/app")
-      .withExec(["npm", "ci"]);
-  }
+function base(source: Directory): Container {
+  return dag
+    .container()
+    .from("node:22-slim")
+    .withExec(["apt-get", "update", "-qq"])
+    .withExec(["apt-get", "install", "-y", "-qq", "git", "ripgrep"])
+    .withDirectory("/app", source, { exclude: ["node_modules", "dist"] })
+    .withWorkdir("/app")
+    .withExec(["npm", "ci"]);
+}
 
+@object()
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+class Biscuit {
   /**
    * Type-check the project with tsc --noEmit.
    */
   @func()
   async lint(source: Directory): Promise<string> {
-    return this.base(source)
+    return base(source)
       .withExec(["npx", "tsc", "--noEmit"])
       .stdout();
   }
@@ -38,7 +36,7 @@ class Biscuit {
    */
   @func()
   async build(source: Directory): Promise<Directory> {
-    return this.base(source)
+    return base(source)
       .withExec(["npx", "tsc"])
       .directory("/app/dist");
   }
@@ -48,7 +46,7 @@ class Biscuit {
    */
   @func()
   async test(source: Directory): Promise<string> {
-    return this.base(source)
+    return base(source)
       .withExec(["npx", "tsx", "--test", "test/**/*.test.ts"])
       .stdout();
   }
@@ -58,12 +56,11 @@ class Biscuit {
    */
   @func()
   async ci(source: Directory): Promise<string> {
-    const ctr = this.base(source)
+    return base(source)
       .withExec(["npx", "tsc", "--noEmit"])
       .withExec(["npx", "tsc"])
-      .withExec(["npx", "tsx", "--test", "test/**/*.test.ts"]);
-
-    return ctr.stdout();
+      .withExec(["npx", "tsx", "--test", "test/**/*.test.ts"])
+      .stdout();
   }
 
   /**
@@ -79,7 +76,7 @@ class Biscuit {
     taskName: string = "default",
     apiKey?: Secret,
   ): Promise<Directory> {
-    let ctr = this.base(source)
+    let ctr = base(source)
       .withExec(["npx", "tsc"]);
 
     if (apiKey) {
